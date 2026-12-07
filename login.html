@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Table | Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101D1A;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+        }
+
+        form {
+            background: #1D302A;  
+            padding: 30px;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 15px;
+            border: 1px solid #C8A66A;
+            box-shadow: 0 0 20px #0005;
+        }
+
+        h2 {
+            color: #E5C58B;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            color: #E5D8C0;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: #101D1A;
+            color: white;
+            border: 1px solid #50665B;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #C8A66A;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #C8A66A;
+            color: #17231D;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #E5C58B;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<form id="loginForm">
+
+    <h2>✦ GRAND TABLE</h2>
+
+    <label>Name:</label>
+    <input type="text" id="name"
+        placeholder="Enter your registered name" required>
+
+    <label>Email:</label>
+    <input type="email" id="email"
+        placeholder="Enter your Gmail" required>
+
+    <label>Password:</label>
+    <input type="password" id="password"
+        placeholder="Enter 5 digit password"
+        maxlength="5" inputmode="numeric" required>
+
+    <button type="submit">LOGIN</button>
+
+    <p id="message"></p>
+
+</form>
+
+<script>
+
+let form = document.getElementById("loginForm");
+
+let nameInput = document.getElementById("name");
+let emailInput = document.getElementById("email");
+let passwordInput = document.getElementById("password");
+let message = document.getElementById("message");
+
+
+// NAME VALIDATION
+
+nameInput.addEventListener("input", function() {
+
+    this.value = this.value.replace(/[^a-zA-Z ]/g, "");
+
+});
+
+
+// EMAIL VALIDATION
+
+emailInput.addEventListener("input", function() {
+
+    this.value = this.value.replace(/[^a-zA-Z0-9._%+@-]/g, "");
+
+});
+
+
+// PASSWORD VALIDATION
+
+passwordInput.addEventListener("input", function() {
+
+    this.value = this.value.replace(/[^0-9]/g, "");
+
+});
+
+
+// LOGIN SUBMIT
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let enteredName = nameInput.value.trim();
+    let enteredEmail = emailInput.value.trim().toLowerCase();
+    let enteredPassword = passwordInput.value;
+
+
+    // EMAIL CHECK
+
+    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(enteredEmail)) {
+
+        message.textContent = "Please enter a valid Gmail address!";
+        message.style.color = "red";
+        return;
+
+    }
+
+
+    // PASSWORD CHECK
+
+    if (!/^[0-9]{5}$/.test(enteredPassword)) {
+
+        message.textContent = "Password must contain exactly 5 numbers!";
+        message.style.color = "red";
+        return;
+
+    }
+
+
+    // GET REGISTERED USERS FROM LOCAL STORAGE
+
+    let users = JSON.parse(
+        localStorage.getItem("userDetails")
+    ) || [];
+
+
+    // FIND THE SAME REGISTERED USER
+
+    let foundUser = users.find(function(user) {
+
+        return user.name.toLowerCase() === enteredName.toLowerCase()
+            && user.email.toLowerCase() === enteredEmail
+            && String(user.password) === enteredPassword;
+
+    });
+
+
+    // LOGIN RESULT
+
+    if (foundUser) {
+
+
+        // CREATE LOGIN USER FROM THE REGISTERED USER
+
+        let loginUser = { ...foundUser };
+
+
+        // REMOVE PASSWORD FROM LOGIN SESSION
+
+        delete loginUser.password;
+
+
+        // ADD LOGIN STATUS
+
+        loginUser.isLoggedIn = true;
+
+
+        // STORE THE EXACT MATCHED USER IN LOCAL STORAGE
+
+        localStorage.setItem(
+            "loginDetails",
+            JSON.stringify(loginUser)
+        );
+
+
+        // SUCCESS MESSAGE
+
+        message.textContent = "Login Successful! Redirecting...";
+        message.style.color = "#70E6A8";
+
+
+        // REDIRECT TO DASHBOARD
+
+        setTimeout(function() {
+
+            window.location.href = "dash.html";
+
+        }, 1000);
+
+    }
+
+    else {
+
+        message.textContent = "Invalid Login Details!";
+        message.style.color = "red";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

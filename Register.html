@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <!doctype html>
+    <html>
+      <head>
+        <title>Registration Form</title>
+
+        
+<!DOCTYPE html>
+<html>
+<head>
+  
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Registration Form</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    form {
+      background-color: white;
+      padding: 25px;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px gray;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <form id="myForm">
+
+    <h2>Please Register</h2>
+
+    <label>Enter Your Name:</label>
+    <input
+      type="text"
+      id="name"
+      name="namevalue"
+      placeholder="Enter Your Name"
+    />
+
+    <p id="nameMessage"></p>
+
+
+    <label>Enter Your Email:</label>
+    <input
+      type="email"
+      id="email"
+      name="emailvalue"
+      placeholder="Enter Gmail"
+    />
+
+    <p id="emailMessage"></p>
+
+
+    <label>Enter Your Password:</label>
+    <input
+      type="password"
+      id="password"
+      name="passwordvalue"
+      placeholder="Enter 5 digit password"
+      maxlength="5"
+    />
+
+    <p id="message"></p>
+
+
+    <button type="submit">Submit</button>
+
+  </form>
+
+
+  <script>
+
+    let message = document.getElementById("message");
+
+    let nameMessage = document.getElementById("nameMessage");
+
+    let emailMessage = document.getElementById("emailMessage");
+
+    let form = document.getElementById("myForm");
+
+    let nameInput = document.getElementById("name");
+
+    let emailInput = document.getElementById("email");
+
+    let passwordInput = document.getElementById("password");
+
+
+    nameInput.addEventListener("input", function(event) {
+
+      let inputValue = event.target.value;
+
+      if (!/^[a-zA-Z ]*$/.test(inputValue)) {
+
+        nameMessage.textContent = "Please enter characters only";
+
+        nameMessage.style.color = "red";
+
+      }
+
+      else {
+
+        nameMessage.textContent = "";
+
+      }
+
+    });
+
+
+
+    emailInput.addEventListener("input", function(event) {
+
+      let emailValue = event.target.value;
+
+      if (emailValue !== "" &&
+          !/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(emailValue)) {
+
+        emailMessage.textContent = "Please enter a valid Gmail address";
+
+        emailMessage.style.color = "red";
+
+      }
+
+      else {
+
+        emailMessage.textContent = "";
+
+      }
+
+    });
+
+
+
+    passwordInput.addEventListener("input", function(event) {
+
+      this.value = this.value.replace(/[^0-9]/g, "");
+
+    });
+
+
+    form.addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      let inputValue = event.target.elements["namevalue"].value.trim();
+
+      let emailValue = event.target.elements["emailvalue"].value.trim();
+
+      let passwordValue = event.target.elements["passwordvalue"].value;
+
+
+      if (inputValue === "" || emailValue === "" || passwordValue === "") {
+
+        message.textContent = "Please fill all fields";
+
+        message.style.color = "red";
+
+      }
+
+      else if (!/^[a-zA-Z ]+$/.test(inputValue)) {
+
+        message.textContent = "Please enter characters only";
+
+        message.style.color = "red";
+
+      }
+
+      else if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(emailValue)) {
+
+        message.textContent = "Enter a valid @gmail.com email";
+
+        message.style.color = "red";
+
+      }
+
+      else if (!/^[0-9]{5}$/.test(passwordValue)) {
+
+        message.textContent = "Password must contain exactly 5 numbers";
+
+        message.style.color = "red";
+
+      }
+
+      else {
+
+        let userData = {
+
+          name: inputValue,
+
+          email: emailValue,
+
+          password: passwordValue
+
+        };
+
+
+        let users = JSON.parse(localStorage.getItem("userDetails")) || [];
+
+
+        users.push(userData);
+
+
+        localStorage.setItem("userDetails", JSON.stringify(users));
+
+
+        message.textContent = "Registration Successful!";
+
+        message.style.color = "green";
+
+        document.body.style.backgroundColor = "green";
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
+
+</html>
+
+    </html>
+  </body>
+</html>

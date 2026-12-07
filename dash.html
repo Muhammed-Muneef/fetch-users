@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Grand Table | Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101D1A;
+    color: white;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 1100px;
+    width: 100%;
+    margin: auto;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    color: #E5C58B;
+    font-size: clamp(26px, 5vw, 38px);
+    margin-bottom: 12px;
+}
+
+.header p {
+    color: #AABAB3;
+    line-height: 1.7;
+}
+
+.user-info {
+    background: #1D302A;
+    padding: 17px;
+    border-radius: 10px;
+    margin-top: 20px;
+    border: 1px solid #354A40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.user-info span {
+    color: #E5C58B;
+    font-weight: bold;
+}
+
+.logout-btn {
+    background: #A93434;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: #1D302A;
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #354A40;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    color: #E5C58B;
+    margin-bottom: 8px;
+}
+
+.stat-card p {
+    color: #AABAB3;
+    font-size: 13px;
+}
+
+.section-title {
+    margin-bottom: 20px;
+    color: #F1E6D2;
+}
+
+.table-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.table-card {
+    background: #1D302A;
+    border-radius: 16px;
+    padding: 22px;
+    border: 1px solid #354A40;
+}
+
+.table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.table-icon {
+    font-size: 35px;
+}
+
+.status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.available {
+    background: #164B37;
+    color: #70E6A8;
+}
+
+.booked {
+    background: #5B2929;
+    color: #FF9999;
+}
+
+.table-card h3 {
+    color: #E5C58B;
+    margin-bottom: 12px;
+}
+
+.table-card p {
+    color: #B5C2BC;
+    margin-bottom: 10px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+button {
+    cursor: pointer;
+}
+
+.book-btn,
+.cancel-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.book-btn {
+    background: #C8A66A;
+    color: #17231D;
+}
+
+.book-btn:disabled {
+    background: #53645B;
+    color: #D0D9D3;
+    cursor: not-allowed;
+}
+
+.cancel-btn {
+    background: #A93434;
+    color: white;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: #1D302A;
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #C8A66A;
+    margin: auto;
+    position: relative;
+}
+
+.modal-content h2 {
+    color: #E5C58B;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #AABAB3;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.close-btn {
+    position: absolute;
+    right: 15px;
+    top: 12px;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 27px;
+}
+
+.selected-table {
+    background: #344C40;
+    padding: 14px;
+    border-radius: 8px;
+    color: #E5C58B;
+    margin: 15px 0;
+}
+
+label {
+    display: block;
+    color: #E5D8C0;
+    margin-top: 14px;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #50665B;
+    background: #101D1A;
+    color: white;
+    font-size: 15px;
+}
+
+.confirm-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    background: #C8A66A;
+    color: #17231D;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.success-message {
+    text-align: center;
+    color: #70E6A8;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.receipt-card {
+    background: #F9F6EF;
+    color: #20352C;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.receipt-header {
+    text-align: center;
+    border-bottom: 1px dashed #999;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.receipt-header h2 {
+    color: #986D31;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #E5E1D8;
+    font-size: 13px;
+}
+
+.receipt-row span:last-child {
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.receipt-status {
+    background: #DDF5E6;
+    color: #167543;
+    text-align: center;
+    padding: 10px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.receipt-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.receipt-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.print-btn {
+    background: #C8A66A;
+}
+
+.done-btn {
+    background: #176B50;
+    color: white;
+}
+
+#bookingMessage {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+#actionMessage {
+    margin-top: 14px;
+    min-height: 22px;
+    font-weight: bold;
+}
+
+#confirmYes,
+#confirmNo {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+@media(max-width: 800px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .table-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 18px 12px;
+    }
+
+    .table-container {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .modal-content {
+        padding: 22px 16px;
+    }
+
+    .receipt-buttons {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #receipt,
+    #receipt * {
+        visibility: visible;
+    }
+
+    #receipt {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        max-width: none;
+        border: none;
+    }
+
+    .receipt-buttons,
+    .success-message {
+        display: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>✦ GRAND TABLE</h1>
+
+        <p>
+            Welcome to Grand Table Restaurant.
+            Experience fine dining and reserve your perfect
+            seat for an unforgettable experience.
+        </p>
+
+        <div class="user-info">
+
+            <p>
+                Welcome!
+                <span id="loggedUser"></span>
+            </p>
+
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+        <p id="actionMessage" aria-live="polite"></p>
+
+    </div>
+
+    <!-- DASHBOARD STATS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2 id="totalTables">6</h2>
+            <p>Total Tables</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="availableTables">6</h2>
+            <p>Available Tables</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="bookedTables">0</h2>
+            <p>Booked Tables</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Restaurant Tables</h2>
+
+    <div class="table-container" id="tableContainer"></div>
+
+</div>
+
+
+<!-- BOOKING FORM MODAL -->
+
+<div class="modal" id="bookingModal">
+
+    <div class="modal-content">
+
+        <button class="close-btn" onclick="closeBooking()">×</button>
+
+        <h2>Reserve Your Table ✨</h2>
+
+        <p class="subtitle">
+            Fill in your details to confirm your reservation.
+        </p>
+
+        <div class="selected-table" id="selectedTable"></div>
+
+        <form id="bookingForm">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                id="customerName"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label>Phone Number</label>
+
+            <input
+                type="tel"
+                id="customerPhone"
+                placeholder="Enter 10 digit phone number"
+                maxlength="10"
+                inputmode="numeric"
+                required
+            >
+
+            <label>Booking Date</label>
+
+            <input type="date" id="bookingDate" required>
+
+            <label>Booking Time</label>
+
+            <input type="time" id="bookingTime" required>
+
+            <button type="submit" class="confirm-btn">
+                Confirm Booking
+            </button>
+
+            <p id="bookingMessage"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- BOOKING RECEIPT -->
+
+<div class="modal" id="receiptModal">
+
+    <div class="modal-content" id="receipt">
+
+        <div class="success-message">
+            ✓ BOOKING CONFIRMED!
+        </div>
+
+        <div class="receipt-card">
+
+            <div class="receipt-header">
+
+                <h2>✦ GRAND TABLE</h2>
+
+                <p>PREMIUM DINING EXPERIENCE</p>
+
+                <p>YOUR BOOKING RECEIPT</p>
+
+            </div>
+
+            <div class="receipt-status">
+                ✓ RESERVATION CONFIRMED
+            </div>
+
+            <div class="receipt-row">
+                <span>Booking ID</span>
+                <span id="rId"></span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Customer Name</span>
+                <span id="rName"></span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Phone Number</span>
+                <span id="rPhone"></span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Table Number</span>
+                <span id="rTable"></span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Booking Date</span>
+                <span id="rDate"></span>
+            </div>
+
+            <div class="receipt-row">
+                <span>Booking Time</span>
+                <span id="rTime"></span>
+            </div>
+
+            <p style="text-align:center;margin-top:20px;color:#986D31;">
+                THANK YOU FOR CHOOSING GRAND TABLE!
+            </p>
+
+        </div>
+
+        <div class="receipt-buttons">
+
+            <button class="print-btn" onclick="window.print()">
+                Print Receipt
+            </button>
+
+            <button class="done-btn" onclick="closeReceipt()">
+                Done
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CUSTOM CONFIRMATION MODAL -->
+
+<div class="modal" id="confirmModal">
+
+    <div class="modal-content">
+
+        <h2>Confirm Action</h2>
+
+        <p id="confirmText" class="subtitle"></p>
+
+        <div class="receipt-buttons">
+
+            <button class="done-btn" id="confirmYes">
+                Confirm
+            </button>
+
+            <button class="cancel-btn" id="confirmNo">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ===================================
+// GET LOGGED-IN USER
+// ===================================
+
+let currentUser = JSON.parse(
+    localStorage.getItem("loginDetails")
+);
+
+
+// CHECK LOGIN
+
+if (!currentUser || !currentUser.email || !currentUser.name) {
+
+    window.location.replace("login.html");
+
+    throw new Error("Please login first.");
+
+}
+
+
+// DISPLAY USER NAME
+
+document.getElementById("loggedUser").textContent =
+    currentUser.name;
+
+
+// ===================================
+// INLINE MESSAGE
+// ===================================
+
+let actionMessage =
+    document.getElementById("actionMessage");
+
+
+function showActionMessage(text, color) {
+
+    actionMessage.textContent = text;
+
+    actionMessage.style.color = color;
+
+}
+
+
+// ===================================
+// CUSTOM CONFIRMATION
+// ===================================
+
+let confirmModal =
+    document.getElementById("confirmModal");
+
+let confirmText =
+    document.getElementById("confirmText");
+
+let confirmYes =
+    document.getElementById("confirmYes");
+
+let confirmNo =
+    document.getElementById("confirmNo");
+
+let pendingAction = null;
+
+
+function askConfirmation(text, action) {
+
+    confirmText.textContent = text;
+
+    pendingAction = action;
+
+    confirmModal.style.display = "flex";
+
+}
+
+
+confirmYes.addEventListener("click", function() {
+
+    confirmModal.style.display = "none";
+
+    if (pendingAction) {
+        pendingAction();
+    }
+
+    pendingAction = null;
+
+});
+
+
+confirmNo.addEventListener("click", function() {
+
+    confirmModal.style.display = "none";
+
+    pendingAction = null;
+
+    showActionMessage(
+        "Action cancelled.",
+        "#E5C58B"
+    );
+
+});
+
+
+// ===================================
+// TABLE DATA
+// ===================================
+
+let tables = [
+    {id: 1},
+    {id: 2},
+    {id: 3},
+    {id: 4},
+    {id: 5},
+    {id: 6}
+];
+
+
+// GET ELEMENTS
+
+let tableContainer =
+    document.getElementById("tableContainer");
+
+let bookingModal =
+    document.getElementById("bookingModal");
+
+let receiptModal =
+    document.getElementById("receiptModal");
+
+let bookingForm =
+    document.getElementById("bookingForm");
+
+let selectedTableId = null;
+
+
+// ===================================
+// LOAD BOOKINGS
+// ===================================
+
+let bookings = JSON.parse(
+    localStorage.getItem("restaurantBookings")
+) || [];
+
+
+// SAVE BOOKINGS
+
+function saveBookings() {
+
+    localStorage.setItem(
+        "restaurantBookings",
+        JSON.stringify(bookings)
+    );
+
+}
+
+
+// ===================================
+// DISPLAY TABLES
+// ===================================
+
+function displayTables() {
+
+    tableContainer.innerHTML = "";
+
+    tables.forEach(function(table) {
+
+        let booking = bookings.find(function(item) {
+
+            return item.tableId === table.id;
+
+        });
+
+        let isBooked = Boolean(booking);
+
+
+        let isMyBooking = isBooked &&
+            booking.bookedByEmail &&
+            booking.bookedByEmail.toLowerCase() ===
+            currentUser.email.toLowerCase();
+
+
+        // CREATE CARD
+
+        let card = document.createElement("div");
+
+        card.className = "table-card";
+
+
+        // CARD HEADER
+
+        let top = document.createElement("div");
+
+        top.className = "table-top";
+
+
+        let icon = document.createElement("span");
+
+        icon.className = "table-icon";
+
+        icon.textContent = "🪑";
+
+
+        let status = document.createElement("span");
+
+        status.className = "status " +
+            (isBooked ? "booked" : "available");
+
+        status.textContent = isBooked
+            ? "BOOKED"
+            : "AVAILABLE";
+
+
+        top.appendChild(icon);
+
+        top.appendChild(status);
+
+
+        // TABLE HEADING
+
+        let heading = document.createElement("h3");
+
+        heading.textContent = "Table " + table.id;
+
+
+        // TABLE INFO
+
+        let info = document.createElement("p");
+
+        info.textContent = isBooked
+            ? "👤 Booked By: " + booking.name
+            : "📍 Ready for Booking";
+
+
+        card.appendChild(top);
+
+        card.appendChild(heading);
+
+        card.appendChild(info);
+
+
+        // BOOK BUTTON
+
+        let bookButton = document.createElement("button");
+
+        bookButton.className = "book-btn";
+
+        bookButton.disabled = isBooked;
+
+        bookButton.textContent = isBooked
+            ? "Already Booked"
+            : "Book Table";
+
+
+        bookButton.onclick = function() {
+
+            openBooking(table.id);
+
+        };
+
+
+        card.appendChild(bookButton);
+
+
+        // CANCEL BUTTON FOR OWNER
+
+        if (isMyBooking) {
+
+            let cancelButton =
+                document.createElement("button");
+
+            cancelButton.className = "cancel-btn";
+
+            cancelButton.textContent =
+                "Cancel My Booking";
+
+
+            cancelButton.onclick = function() {
+
+                cancelBooking(table.id);
+
+            };
+
+
+            card.appendChild(cancelButton);
+
+        }
+
+
+        // OTHER CUSTOMER BOOKING MESSAGE
+
+        if (isBooked && !isMyBooking) {
+
+            let warning =
+                document.createElement("p");
+
+            warning.style.color = "#FF9999";
+
+            warning.style.textAlign = "center";
+
+            warning.style.marginTop = "12px";
+
+            warning.textContent =
+                "This table belongs to another customer.";
+
+
+            card.appendChild(warning);
+
+        }
+
+
+        tableContainer.appendChild(card);
+
+    });
+
+
+    updateDashboard();
+
+}
+
+
+// ===================================
+// OPEN BOOKING FORM
+// ===================================
+
+function openBooking(id) {
+
+    let table = tables.find(function(item) {
+
+        return item.id === id;
+
+    });
+
+
+    let isBooked = bookings.some(function(item) {
+
+        return item.tableId === id;
+
+    });
+
+
+    if (!table || isBooked) return;
+
+
+    selectedTableId = id;
+
+    bookingForm.reset();
+
+
+    // AUTO-FILL NAME
+
+    document.getElementById("customerName").value =
+        currentUser.name;
+
+
+    document.getElementById("selectedTable").textContent =
+        "Selected Table: " + table.id;
+
+
+    document.getElementById("bookingMessage").textContent = "";
+
+
+    bookingModal.style.display = "flex";
+
+}
+
+
+// CLOSE BOOKING FORM
+
+function closeBooking() {
+
+    bookingModal.style.display = "none";
+
+    selectedTableId = null;
+
+}
+
+
+// ===================================
+// MINIMUM DATE
+// ===================================
+
+let today = new Date();
+
+let localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+
+document.getElementById("bookingDate").min = localDate;
+
+
+// ===================================
+// NAME VALIDATION
+// ===================================
+
+document.getElementById("customerName")
+
+.addEventListener("input", function() {
+
+    this.value = this.value.replace(
+        /[^a-zA-Z ]/g,
+        ""
+    );
+
+});
+
+
+// ===================================
+// PHONE VALIDATION
+// ===================================
+
+document.getElementById("customerPhone")
+
+.addEventListener("input", function() {
+
+    this.value = this.value.replace(
+        /[^0-9]/g,
+        ""
+    );
+
+});
+
+
+// ===================================
+// BOOKING SUBMISSION
+// ===================================
+
+bookingForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+
+    let name =
+        document.getElementById("customerName").value.trim();
+
+
+    let phone =
+        document.getElementById("customerPhone").value;
+
+
+    let date =
+        document.getElementById("bookingDate").value;
+
+
+    let time =
+        document.getElementById("bookingTime").value;
+
+
+    let message =
+        document.getElementById("bookingMessage");
+
+
+    // NAME VALIDATION
+
+    if (!/^[a-zA-Z ]+$/.test(name)) {
+
+        message.textContent = "Please enter a valid name.";
+
+        message.style.color = "#FF9999";
+
+        return;
+
+    }
+
+
+    // PHONE VALIDATION
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+
+        message.textContent =
+            "Enter a valid 10 digit phone number.";
+
+        message.style.color = "#FF9999";
+
+        return;
+
+    }
+
+
+    // DATE AND TIME VALIDATION
+
+    if (!date || !time) {
+
+        message.textContent =
+            "Please select date and time.";
+
+        message.style.color = "#FF9999";
+
+        return;
+
+    }
+
+
+    let selectedDateTime =
+        new Date(date + "T" + time);
+
+
+    if (isNaN(selectedDateTime.getTime()) ||
+        selectedDateTime <= new Date()) {
+
+        message.textContent =
+            "Please select a future date and time.";
+
+        message.style.color = "#FF9999";
+
+        return;
+
+    }
+
+
+    let selectedTable = tables.find(function(table) {
+
+        return table.id === selectedTableId;
+
+    });
+
+
+    if (!selectedTable) return;
+
+
+    // CHECK TABLE AVAILABILITY
+
+    let alreadyBooked = bookings.some(function(booking) {
+
+        return booking.tableId === selectedTableId;
+
+    });
+
+
+    if (alreadyBooked) {
+
+        message.textContent =
+            "Sorry! This table is already booked.";
+
+        message.style.color = "#FF9999";
+
+        return;
+
+    }
+
+
+    // CREATE BOOKING OBJECT
+
+    let bookingData = {
+
+        bookingId: "GT" + Date.now(),
+
+        tableId: selectedTable.id,
+
+        name: name,
+
+        phone: phone,
+
+        date: date,
+
+        time: time,
+
+        bookedByName: currentUser.name,
+
+        bookedByEmail: currentUser.email
+
+    };
+
+
+    // SAVE BOOKING
+
+    bookings.push(bookingData);
+
+    saveBookings();
+
+
+    // UPDATE DASHBOARD
+
+    displayTables();
+
+
+    // CLOSE FORM
+
+    closeBooking();
+
+
+    // SUCCESS MESSAGE
+
+    showActionMessage(
+        "Booking confirmed successfully! Please save or screenshot your receipt.",
+        "#70E6A8"
+    );
+
+
+    // DISPLAY RECEIPT
+
+    showReceipt(bookingData);
+
+});
+
+
+// ===================================
+// DISPLAY RECEIPT
+// ===================================
+
+function showReceipt(data) {
+
+    document.getElementById("rId").textContent =
+        data.bookingId;
+
+    document.getElementById("rName").textContent =
+        data.name;
+
+    document.getElementById("rPhone").textContent =
+        data.phone;
+
+    document.getElementById("rTable").textContent =
+        "Table " + data.tableId;
+
+    document.getElementById("rDate").textContent =
+        data.date;
+
+    document.getElementById("rTime").textContent =
+        data.time;
+
+
+    receiptModal.style.display = "flex";
+
+
+    document.querySelector(".success-message").textContent =
+        "✓ BOOKING CONFIRMED! Please save or screenshot your receipt.";
+
+}
+
+
+// ===================================
+// CLOSE RECEIPT
+// ===================================
+
+function closeReceipt() {
+
+    receiptModal.style.display = "none";
+
+}
+
+
+// ===================================
+// CANCEL BOOKING
+// ===================================
+
+function cancelBooking(tableId) {
+
+    let booking = bookings.find(function(item) {
+
+        return item.tableId === tableId;
+
+    });
+
+
+    if (!booking) return;
+
+
+    // CHECK BOOKING OWNER
+
+    if (!booking.bookedByEmail ||
+        booking.bookedByEmail.toLowerCase() !==
+        currentUser.email.toLowerCase()) {
+
+        showActionMessage(
+            "You cannot cancel another customer's booking.",
+            "#FF9999"
+        );
+
+        return;
+
+    }
+
+
+    // CONFIRM CANCELLATION
+
+    askConfirmation(
+        "Are you sure you want to cancel your booking for Table " +
+        tableId + "?",
+
+        function() {
+
+            bookings = bookings.filter(function(item) {
+
+                return item.tableId !== tableId;
+
+            });
+
+
+            saveBookings();
+
+
+            // REFRESH TABLES
+
+            displayTables();
+
+
+            // SUCCESS MESSAGE
+
+            showActionMessage(
+                "Your booking for Table " + tableId +
+                " has been cancelled successfully.",
+                "#70E6A8"
+            );
+
+        }
+    );
+
+}
+
+
+// ===================================
+// UPDATE DASHBOARD STATS
+// ===================================
+
+function updateDashboard() {
+
+    let bookedCount = bookings.filter(function(booking) {
+
+        return tables.some(function(table) {
+
+            return table.id === booking.tableId;
+
+        });
+
+    }).length;
+
+
+    let availableCount = tables.length - bookedCount;
+
+
+    document.getElementById("totalTables").textContent =
+        tables.length;
+
+    document.getElementById("availableTables").textContent =
+        availableCount;
+
+    document.getElementById("bookedTables").textContent =
+        bookedCount;
+
+}
+
+
+// ===================================
+// LOGOUT
+// ===================================
+
+function logout() {
+
+    askConfirmation(
+        "Are you sure you want to logout?",
+
+        function() {
+
+            localStorage.removeItem("loginDetails");
+
+
+            showActionMessage(
+                "You have logged out. Redirecting to login page...",
+                "#70E6A8"
+            );
+
+
+            setTimeout(function() {
+
+                window.location.replace("login.html");
+
+            }, 1000);
+
+        }
+    );
+
+}
+
+
+// ===================================
+// INITIAL DISPLAY
+// ===================================
+
+displayTables();
+
+
+// ===================================
+// STORAGE UPDATE LISTENER
+// ===================================
+
+window.addEventListener("storage", function(event) {
+
+    if (event.key === "restaurantBookings") {
+
+        bookings = JSON.parse(
+            localStorage.getItem("restaurantBookings")
+        ) || [];
+
+
+        displayTables();
+
+    } 
+
+});
+
+</script>
+
+</body>
+</html>
